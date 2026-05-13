@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fas fa-utensils text-danger me-2"></i>{{ g.t.menu_mgmt }}</h2>
+    <button class="btn btn-custom-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fas fa-plus me-1"></i> {{ g.t.add_item }}
+    </button>
+</div>
+
+<div class="card p-0 shadow-sm border-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 text-nowrap">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">{{ g.t.name }}</th>
+                    <th>{{ g.t.category }}</th>
+                    <th>{{ g.t.price }}</th>
+                    <th class="text-end pe-4">{{ g.t.actions }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="ps-4 fw-medium">{{ item.name }}</td>
+                    <td><span class="badge bg-info text-dark rounded-pill">{{ item.category_name }}</span></td>
+                    <td class="fw-semibold text-success">฿{{ item.price }}</td>
+                    <td class="text-end pe-4">
+                        <div class="d-inline-flex">
+                            <button class="btn btn-sm btn-outline-secondary me-2" data-bs-toggle="modal" data-bs-target="#editModal{{ item.item_id }}">
+                                <i class="fas fa-edit"></i> {{ g.t.edit }}
+                            </button>
+                            <a href="/menu/delete/{{ item.item_id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('{{ g.t.confirm_delete }}')">
+                                <i class="fas fa-trash-alt"></i> {{ g.t.delete }}
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Edit Modals (Generated outside the table to prevent layout breaking) -->
+{% for item in items %}
+<div class="modal fade" id="editModal{{ item.item_id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/menu/edit/{{ item.item_id }}" method="POST" class="modal-content border-0 shadow">
+            <div class="modal-header bg-light border-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-edit text-primary me-2"></i>{{ g.t.edit_item }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ g.t.name }}</label>
+                    <input type="text" name="name" class="form-control form-control-lg bg-light" value="{{ item.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ g.t.price }}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">฿</span>
+                        <input type="number" name="price" class="form-control form-control-lg bg-light" value="{{ item.price }}" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ g.t.category }}</label>
+                    <select name="category_id" class="form-select form-select-lg bg-light">
+                        {% for cat in categories %}
+                        <option value="{{ cat.category_id }}" {{ 'selected' if cat.category_id == item.category_id }}>{{ cat.category_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ g.t.close }}</button>
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> {{ g.t.save }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/menu/add" method="POST" class="modal-content border-0 shadow">
+            <div class="modal-header bg-light border-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-plus-circle text-danger me-2"></i>{{ g.t.add_new_item }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ g.t.name }}</label>
+                    <input type="text" name="name" class="form-control form-control-lg" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ g.t.price }}</label>
+                    <div class="input-group">
+                        <span class="input-group-text">฿</span>
+                        <input type="number" name="price" class="form-control form-control-lg" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ g.t.category }}</label>
+                    <select name="category_id" class="form-select form-select-lg">
+                        {% for cat in categories %}
+                        <option value="{{ cat.category_id }}">{{ cat.category_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ g.t.close }}</button>
+                <button type="submit" class="btn btn-danger px-4"><i class="fas fa-plus me-1"></i> {{ g.t.add_item }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
